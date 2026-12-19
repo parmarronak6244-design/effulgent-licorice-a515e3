@@ -1,0 +1,590 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="theme-color" content="#9e1b20">
+<title>Smart Dukaan</title>
+<style>
+:root{--bg:#f4f6f3;--card:#fff;--ink:#17233b;--mute:#5d6678;--line:#d8ddd6;--red:#9e1b20;--gold:#f2b705;--green:#197245;--bad:#b3261e;color-scheme:light}
+@media(prefers-color-scheme:dark){:root{--bg:#121722;--card:#1b2231;--ink:#eef1f6;--mute:#a5aec0;--line:#303a4e;--green:#5fd093;--bad:#ff8a80;color-scheme:dark}}
+*{box-sizing:border-box}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.45 system-ui,"Noto Sans Devanagari",sans-serif;padding-bottom:calc(76px + env(safe-area-inset-bottom))}
+header{position:sticky;top:0;z-index:2;display:flex;gap:8px;align-items:center;background:var(--red);color:#fff;padding:calc(10px + env(safe-area-inset-top)) 14px 10px;border-bottom:3px dashed var(--gold)}
+h1{font-size:20px;margin:0;flex:1}
+h2{font-size:17px;margin:18px 0 8px}
+main{max-width:640px;margin:auto;padding:12px}
+button,input,select{font:inherit;border-radius:8px;border:1px solid var(--line);min-height:44px;padding:8px 12px;background:var(--card);color:var(--ink)}
+input,select{width:100%}
+button{cursor:pointer;font-weight:600}
+.pri{background:var(--gold);border-color:var(--gold);color:#241a00}
+.bad{color:var(--bad)}.good{color:var(--green)}
+header button{background:transparent;color:#fff;border-color:#ffffff70}
+.row{display:flex;gap:8px;align-items:center;flex-wrap:wrap;padding:10px 0;border-bottom:1px solid var(--line)}
+.grow{flex:1;min-width:130px}
+small{color:var(--mute);display:block}
+.stats{display:grid;grid-template-columns:1fr 1fr;gap:8px}
+.stat{background:var(--card);border:1px solid var(--line);border-left:5px solid var(--red);border-radius:6px;padding:10px}
+.stat b{display:block;font-size:20px}
+.full{width:100%;margin:8px 0}
+nav{position:fixed;bottom:0;left:0;right:0;display:flex;background:var(--card);border-top:1px solid var(--line);padding-bottom:env(safe-area-inset-bottom);z-index:2}
+nav button{flex:1;border:0;border-radius:0;min-height:60px;font-size:13px;padding:4px}
+nav button.on{color:#fff;background:var(--red)}
+#modal{position:fixed;inset:0;background:#0009;display:none;align-items:flex-end;justify-content:center;z-index:5}
+#sheet{background:var(--card);width:100%;max-width:640px;max-height:90%;overflow:auto;border-radius:14px 14px 0 0;padding:16px}
+label{display:block;margin:8px 0 3px;font-size:14px}
+#msg{color:var(--bad)}
+.thumb{width:56px;height:56px;object-fit:cover;border-radius:8px;border:1px solid var(--line);flex:none;display:grid;place-items:center;font-size:24px}
+#preview .thumb{width:112px;height:112px;margin-bottom:8px}
+
+/* ===== Smart Dukaan Premium Outfit ===== */
+:root{
+ --bg:#f3f7f4;--card:#ffffff;--ink:#172b25;--mute:#718078;
+ --line:#e2ebe5;--red:#147a52;--gold:#f6b83f;--green:#168653;--bad:#d34b43;
+ color-scheme:light
+}
+@media(prefers-color-scheme:dark){
+ :root{--bg:#101a17;--card:#192722;--ink:#edf7f1;--mute:#a8b9af;--line:#2b4036;--red:#35a978;--gold:#f6c45c;--green:#61d69b;--bad:#ff8b80;color-scheme:dark}
+}
+body{
+ background:var(--bg);color:var(--ink);font:15px/1.5 system-ui,"Noto Sans Devanagari",sans-serif;
+ padding-bottom:calc(84px + env(safe-area-inset-bottom))
+}
+header{
+ background:linear-gradient(120deg,#116b49,#1c9a68);color:#fff;
+ padding:calc(13px + env(safe-area-inset-top)) 16px 13px;
+ border:0;box-shadow:0 5px 18px #0c543326
+}
+header:before{content:"🏪";font-size:25px}
+h1{font-size:19px;font-weight:800;letter-spacing:.1px}
+h2{font-size:17px;font-weight:800;margin:20px 0 10px}
+main{max-width:680px;padding:15px 14px 20px}
+button,input,select{font:inherit;border-radius:12px;border:1px solid var(--line);min-height:46px;padding:10px 13px;background:var(--card);color:var(--ink)}
+button{font-weight:700;transition:transform .12s ease,box-shadow .12s ease}
+button:active{transform:scale(.98)}
+header button{border:1px solid #ffffff55;background:#ffffff18;color:#fff;border-radius:11px}
+.pri{background:linear-gradient(120deg,#f8c34e,#f4ad2d);border-color:#f3b43d;color:#382700;box-shadow:0 4px 10px #d99c2b25}
+.bad{color:var(--bad)}.good{color:var(--green)}
+.row{
+ display:flex;gap:9px;align-items:center;flex-wrap:wrap;padding:11px 10px;
+ margin:8px 0;background:var(--card);border:1px solid var(--line);
+ border-radius:15px;box-shadow:0 2px 8px #173d2810
+}
+.row .grow{min-width:110px}
+small{color:var(--mute);font-size:12px}
+.stats{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px}
+.stat{
+ background:var(--card);border:1px solid var(--line);border-left:0;
+ border-radius:16px;padding:13px 14px;box-shadow:0 3px 12px #173d2810;
+ position:relative;overflow:hidden
+}
+.stat:after{content:"";position:absolute;width:48px;height:48px;border-radius:50%;right:-15px;top:-15px;background:#16865312}
+.stat b{display:block;font-size:21px;font-weight:850;margin-top:3px;color:var(--green)}
+.full{width:100%;margin:9px 0}
+nav{
+ position:fixed;bottom:0;left:0;right:0;display:flex;gap:4px;
+ background:var(--card);border-top:1px solid var(--line);
+ padding:7px 7px calc(7px + env(safe-area-inset-bottom));z-index:2;
+ box-shadow:0 -5px 20px #153b2810
+}
+nav button{
+ flex:1;border:0;border-radius:13px;min-height:57px;font-size:11px;
+ padding:5px 2px;background:transparent;color:var(--mute);font-weight:700
+}
+nav button.on{color:#fff;background:linear-gradient(145deg,#147a52,#20a36e);box-shadow:0 4px 12px #147a5230}
+#modal{background:#081a12a8;backdrop-filter:blur(3px)}
+#sheet{
+ background:var(--card);width:100%;max-width:640px;max-height:90%;
+ overflow:auto;border-radius:22px 22px 0 0;padding:19px;
+ border:1px solid var(--line);box-shadow:0 -8px 35px #0002
+}
+label{display:block;margin:10px 0 5px;font-size:13px;font-weight:700;color:var(--mute)}
+#msg{color:var(--bad)}
+.thumb{width:60px;height:60px;object-fit:cover;border-radius:13px;border:1px solid var(--line);background:var(--bg);flex:none;display:grid;place-items:center;font-size:24px}
+#preview .thumb{width:112px;height:112px;margin-bottom:8px}
+input:focus,select:focus,button:focus-visible{outline:3px solid #28a66c44;outline-offset:1px}
+@media(min-width:520px){.stats{grid-template-columns:repeat(3,minmax(0,1fr))}}
+
+</style>
+<script async src="https://pagead2.googlesyndication.com/pagead/js/adsbygoogle.js?client=ca-pub-2758636590242936"
+     crossorigin="anonymous"></script>
+</head>
+<body>
+<header><h1 id="title">Smart Dukaan</h1><button onclick="plans()" id="planBtn">⭐ Plans</button><button onclick="toggleLang()" id="lg">हिंदी</button><button onclick="settings()" id="set">⚙️</button></header>
+<main id="main"></main>
+<nav id="nav"></nav>
+<div id="modal"><div id="sheet"></div></div>
+<script>
+const KEY='smartDukaan1';
+const T={home:['Home','होम'],stock:['Stock','स्टॉक'],bill:['Bill','बिल'],khata:['Khata','खाता'],hisab:['Hisab','हिसाब'],
+sales:["Sales",'बिक्री'],cash:['Money received','पैसा मिला'],udhar:['Udhar given','उधार दिया'],exp:['Expenses','खर्च'],due:['Total udhar due','कुल बाकी उधार'],net:['Sales − expenses','बिक्री − खर्च'],today:['Today','आज'],low:['Low stock','कम स्टॉक'],
+photo:['Product photo','सामान की फ़ोटो'],pick:['📷 Choose photo','📷 फ़ोटो चुनें'],noPhoto:['Remove photo','फ़ोटो हटाएं'],eImg:['This photo could not be opened. Choose a JPG or PNG.','यह फ़ोटो नहीं खुली। JPG या PNG चुनें।'],eFull:['Phone storage for this app is full. Remove the photo or some other photos.','ऐप की स्टोरेज भर गई है। यह या कुछ दूसरी फ़ोटो हटाएं।'],addP:['Add product','सामान जोड़ें'],name:['Name','नाम'],price:['Price (₹)','दाम (₹)'],qty:['Quantity','मात्रा'],unit:['Unit','इकाई'],cat:['Category','श्रेणी'],min:['Low stock alert at','कम स्टॉक की सीमा'],addS:['+ Stock','+ स्टॉक'],
+edit:['Edit','बदलें'],del:['Delete','हटाएं'],save:['Save','सेव करें'],cancel:['Cancel','रद्द करें'],yes:['Yes','हाँ'],sure:['Are you sure?','क्या आप पक्का चाहते हैं?'],search:['Search','खोजें'],empty:['Nothing here yet','अभी कुछ नहीं है'],
+cart:['Bill items','बिल का सामान'],tap:['Tap a product to add it','जोड़ने के लिए सामान दबाएं'],disc:['Discount (₹)','छूट (₹)'],cust:['Customer','ग्राहक'],walk:['Cash customer','नकद ग्राहक'],paid:['Paid now (blank = full)','अभी दिया (खाली = पूरा)'],payMethod:['Payment method','भुगतान का तरीका'],total:['Total','कुल'],make:['Save bill','बिल सेव करें'],
+addC:['Add customer','ग्राहक जोड़ें'],phone:['Mobile number','मोबाइल नंबर'],addr:['Address','पता'],give:['Udhar given','उधार दिया'],got:['Payment received','पैसे मिले'],amt:['Amount (₹)','रकम (₹)'],note:['Note','नोट'],bal:['Balance due','बाकी रकम'],adv:['Advance','एडवांस'],remind:['WhatsApp reminder','WhatsApp याद दिलाएं'],back:['Back','वापस'],
+addE:['Add expense','खर्च जोड़ें'],date:['Date','तारीख'],bills:['Bills','बिल'],share:['Share on WhatsApp','WhatsApp पर भेजें'],
+shop:['Shop name','दुकान का नाम'],type:['Shop type','दुकान का प्रकार'],backup:['Download backup','बैकअप डाउनलोड करें'],restore:['Restore backup','बैकअप वापस लाएं'],
+eDup:['Another product has this barcode','यह बारकोड दूसरे सामान में है'],eName:['Enter a name','नाम लिखें'],eNum:['Enter a valid amount','सही रकम लिखें'],eStock:['Not enough stock','स्टॉक कम है'],ePaid:['Paid cannot be more than total','दिया गया पैसा कुल से ज़्यादा है'],eCust:['Select a customer for udhar','उधार के लिए ग्राहक चुनें'],eBal:['Settle the balance before deleting','हटाने से पहले हिसाब चुकता करें'],eSave:['Could not save on this phone. Open the app in Chrome.','फ़ोन में सेव नहीं हुआ। ऐप Chrome में खोलें।'],eFile:['This is not a valid backup file','यह सही बैकअप फ़ाइल नहीं है']};
+const TYPES=['Kirana / Grocery','Medical','Clothing','Electronics','Mobile','Hardware','Stationery','Sweets / Bakery','Restaurant / Tea','Dairy','Vegetables / Fruits','Salon','Repair / Service','Other'];
+const UNITS=['pcs','kg','g','L','ml','m','dozen','box','packet','plate','service'];
+let D={shop:{name:'',type:TYPES[0],phone:''},lang:'en',p:[],c:[],b:[],l:[],e:[],n:1};
+let tab='home',cart={},disc='',paid='',payMethod='Cash',cid='',q='',open='',locked=false;
+try{const s=localStorage.getItem(KEY);if(s)D={...D,...JSON.parse(s)}}catch(x){locked=true}
+if(!D.plan)D.plan='free';
+
+const $=id=>document.getElementById(id);
+const t=k=>T[k][D.lang=='hi'?1:0];
+const esc=s=>String(s??'').replace(/[&<>"']/g,c=>'&#'+c.charCodeAt(0)+';');
+const r=x=>Math.round((+x||0)*100)/100;
+const money=x=>'₹'+r(x).toLocaleString('en-IN');
+const uid=()=>Date.now().toString(36)+Math.random().toString(36).slice(2,7);
+const today=()=>new Date(Date.now()-new Date().getTimezoneOffset()*6e4).toISOString().slice(0,10);
+let day=today();
+const sum=(a,f)=>r(a.reduce((s,x)=>s+f(x),0));
+const bal=id=>sum(D.l.filter(x=>x.cid==id),x=>x.amt);
+const find=(k,id)=>D[k].find(x=>x.id==id);
+const btn=(label,fn,cls='')=>`<button class="${cls}" onclick="${fn}">${label}</button>`;
+const thumb=src=>String(src||'').startsWith('data:image/')?`<img class="thumb" src="${esc(src)}" alt="">`:'<span class="thumb">📦</span>';
+const row=(main,sub,actions='',pic='')=>`<div class="row">${pic}<div class="grow">${main}<small>${sub}</small></div>${actions}</div>`;
+const none=()=>`<small>${t('empty')}</small>`;
+const stat=(k,v)=>`<div class="stat">${t(k)}<b>${money(v)}</b></div>`;
+function save(){
+ if(locked){alert(t('eSave'));return}
+ try{localStorage.setItem(KEY,JSON.stringify(D));snapshot()}catch(x){alert(t('eSave'))}
+}
+function done(){save();close_();render()}
+function close_(){$('modal').style.display='none'}
+function modal(html){$('sheet').innerHTML=html;$('modal').style.display='flex'}
+
+/* fields: [key,label,value,type,options] */
+function form(title,fields,ok){
+ modal(`<h2>${title}</h2>`+fields.map(([k,l,v='',type='text',opt])=>`<label for="f_${k}">${l}</label>`+(opt?`<select id="f_${k}">${opt.map(o=>`<option ${o==v?'selected':''}>${esc(o)}</option>`).join('')}</select>`:`<input id="f_${k}" type="${type}" ${type=='number'?'step="any" min="0" inputmode="decimal"':''} value="${esc(v)}">`)).join('')+`<p id="msg"></p><div class="row">${btn(t('cancel'),'close_()','grow')}<button class="pri grow" id="ok">${t(fields.length?'save':'yes')}</button></div>`);
+ $('ok').onclick=()=>{
+  const v={};fields.forEach(f=>v[f[0]]=$('f_'+f[0]).value.trim());
+  const err=ok(v);
+  if(err)$('msg').textContent=t(err);else done();
+ };
+}
+const ask=fn=>form(t('sure'),[],fn);
+
+function productForm(id){
+ const p=find('p',id)||{unit:'pcs',min:5};
+ let img=p.img||'';
+ form(t(id?'edit':'addP'),[['name',t('name'),p.name],['price',t('price'),p.price,'number'],['qty',t('qty'),p.qty,'number'],['unit',t('unit'),p.unit,'',UNITS],['cat',t('cat'),p.cat],['cost',L('Cost price (₹, for profit)','खरीद भाव (₹, मुनाफे के लिए)'),p.cost,'number'],['barcode',L('Barcode','बारकोड'),p.barcode],['min',t('min'),p.min,'number']],v=>{
+  if(!v.name)return 'eName';
+  if(v.price===''||+v.price<0||+v.qty<0)return 'eNum';
+  const o={id:id||uid(),name:v.name,price:r(v.price),qty:r(v.qty),unit:v.unit,cat:v.cat,min:r(v.min),cost:v.cost===''?'':r(v.cost),barcode:v.barcode,img};
+  if(v.barcode&&D.p.some(x=>x.id!=id&&x.barcode==v.barcode))return 'eDup';
+  const before=D.p;
+  D.p=id?before.map(x=>x.id==id?o:x):[...before,o];
+  if(!locked)try{localStorage.setItem(KEY,JSON.stringify(D))}catch(x){D.p=before;return 'eFull'}
+ });
+ $('msg').insertAdjacentHTML('beforebegin',`<label>${t('photo')}</label><div id="preview"></div><input type="file" id="pic" accept="image/*" hidden><div class="row">${btn(t('pick'),"$('pic').click()",'grow')}<button id="nopic" class="bad">${t('noPhoto')}</button></div>`);
+ const preview=$('preview'),ok=$('ok'),msg=$('msg');
+ const show=()=>{preview.innerHTML=thumb(img);$('nopic').hidden=!img};
+ $('nopic').onclick=()=>{img='';$('pic').value='';msg.textContent='';show()};
+ $('pic').onchange=e=>{
+  const f=e.target.files[0];e.target.value='';
+  if(!f)return;
+  ok.disabled=true;msg.textContent='';
+  shrink(f).then(data=>{img=data;if(preview.isConnected)show()})
+   .catch(()=>{msg.textContent=t('eImg')})
+   .finally(()=>{ok.disabled=false});
+ };
+ $('f_barcode').insertAdjacentHTML('afterend',btn('📷 '+L('Scan','स्कैन'),"scan(c=>{const f=$('f_barcode');if(f)f.value=c})",'full'));
+ show();
+}
+/* Resize to at most 320px so many photos fit in localStorage */
+function shrink(file){
+ return new Promise((res,rej)=>{
+  const url=URL.createObjectURL(file),im=new Image();
+  im.onload=()=>{
+   const k=Math.min(1,320/Math.max(im.width,im.height)),c=document.createElement('canvas');
+   c.width=Math.max(1,Math.round(im.width*k));c.height=Math.max(1,Math.round(im.height*k));
+   const g=c.getContext('2d');g.fillStyle='#fff';g.fillRect(0,0,c.width,c.height);
+   g.drawImage(im,0,0,c.width,c.height);
+   URL.revokeObjectURL(url);res(c.toDataURL('image/jpeg',0.7));
+  };
+  im.onerror=()=>{URL.revokeObjectURL(url);rej()};
+  im.src=url;
+ });
+}
+function addStock(id){const p=find('p',id);form(esc(p.name),[['q',t('qty'),'','number']],v=>{if(!(+v.q>0))return 'eNum';p.qty=r(p.qty+ +v.q)})}
+function delP(id){ask(()=>{D.p=D.p.filter(x=>x.id!=id);delete cart[id]})}
+
+function custForm(id){
+ const c=find('c',id)||{};
+ form(t(id?'edit':'addC'),[['name',t('name'),c.name],['phone',t('phone'),c.phone,'tel'],['addr',t('addr'),c.addr]],v=>{
+  if(!v.name)return 'eName';
+  if(id)Object.assign(c,v);else{const n={id:uid(),...v};D.c.push(n);cid=n.id}
+ });
+}
+function delC(id){
+ if(bal(id))return alert(t('eBal'));
+ ask(()=>{D.c=D.c.filter(x=>x.id!=id);D.l=D.l.filter(x=>x.cid!=id);open='';if(cid==id)cid=''});
+}
+function entry(id,sign){form(t(sign>0?'give':'got'),[['amt',t('amt'),'','number'],['note',t('note')],['date',t('date'),today(),'date']],v=>{
+ if(!(+v.amt>0)||!v.date)return 'eNum';
+ D.l.push({id:uid(),cid:id,date:v.date,amt:r(sign*v.amt),note:v.note});
+})}
+function delEntry(id){ask(()=>{D.l=D.l.filter(x=>x.id!=id)})}
+function wa(phone,text){
+ let n=String(phone||'').replace(/\D/g,'');if(n.length==10)n='91'+n;
+ window.open(`https://wa.me/${n}?text=${encodeURIComponent(text)}`,'_blank');
+}
+function remind(id){const c=find('c',id);wa(c.phone,D.lang=='hi'?`नमस्ते ${c.name} जी, ${D.shop.name||'दुकान'} में आपका ${money(bal(id))} बाकी है। कृपया भुगतान करें।`:`Hello ${c.name}, your balance at ${D.shop.name||'our shop'} is ${money(bal(id))}. Please pay when you can.`)}
+
+function addCart(id){
+ const p=find('p',id),n=r((cart[id]||0)+1);
+ if(p.unit!='service'&&p.qty<=(cart[id]||0))return alert(t('eStock'));
+ cart[id]=p.unit=='service'?n:Math.min(n,p.qty);render();
+}
+function setQty(id,v){if(+v>0)cart[id]=+v;else delete cart[id];render()}
+const items=()=>Object.keys(cart).filter(id=>find('p',id)).map(id=>{const p=find('p',id);return{pid:id,name:p.name,unit:p.unit,price:p.price,cost:p.cost||'',qty:cart[id]}});
+const totals=()=>{const sub=sum(items(),i=>r(i.price*i.qty));return{sub,total:r(Math.max(0,sub-(+disc||0)))}};
+function showTotal(){$('tot').textContent=money(totals().total)}
+function makeBill(){
+ const list=items(),{sub,total}=totals(),pd=paid===''?total:r(paid),due=r(total-pd);
+ if(!list.length)return alert(t('tap'));
+ if(list.some(i=>i.unit!='service'&&i.qty>find('p',i.pid).qty))return alert(t('eStock'));
+ if(pd<0||+disc<0)return alert(t('eNum'));
+ if(due<0)return alert(t('ePaid'));
+ if(due>0&&!cid)return alert(t('eCust'));
+ const c=find('c',cid),now=new Date();
+ const b={id:uid(),no:D.n++,date:today(),time:now.toLocaleTimeString('en-IN'),cid,cname:c?c.name:'',items:list,sub,disc:r(sub-total),total,paid:pd,payMethod};
+ list.forEach(i=>{const p=find('p',i.pid);if(p.unit!='service')p.qty=r(p.qty-i.qty)});
+ D.b.push(b);
+ if(due>0)D.l.push({id:uid(),cid,date:b.date,amt:due,note:'Bill #'+b.no,bid:b.id});
+ cart={};disc=paid=cid='';payMethod='Cash';save();render();viewBill(b.id);
+ const warn=list.map(i=>find('p',i.pid)).filter(p=>p.unit!='service'&&p.qty<=p.min);
+ if(warn.length)alert('⚠️ '+t('low')+'\n'+warn.map(p=>`${p.name}: ${p.qty} ${p.unit}`).join('\n'));
+}
+function billText(b){return `${D.shop.name||'Smart Dukaan'} ${D.shop.phone}\nBill #${b.no}  ${b.date} ${b.time}\n${b.cname}\n\n`+b.items.map(i=>`${i.name}: ${i.qty} ${i.unit} × ${money(i.price)} = ${money(i.qty*i.price)}`).join('\n')+`\n\n${t('disc')}: ${money(b.disc)}\n${t('total')}: ${money(b.total)}\n${t('cash')}: ${money(b.paid)}\n${t('bal')}: ${money(b.total-b.paid)}`}
+function viewBill(id){const b=find('b',id);modal(`<div style="white-space:pre-wrap">${esc(billText(b))}</div>${btn(t('share'),`shareBill('${id}')`,'pri full')}${btn(t('back'),'close_()','full')}`)}
+function shareBill(id){const b=find('b',id),c=find('c',b.cid);wa(c&&c.phone,billText(b))}
+function delBill(id){ask(()=>{
+ const b=find('b',id);
+ b.items.forEach(i=>{const p=find('p',i.pid);if(p&&p.unit!='service')p.qty=r(p.qty+i.qty)});
+ D.b=D.b.filter(x=>x!=b);D.l=D.l.filter(x=>x.bid!=id);
+})}
+
+function expForm(){form(t('addE'),[['note',t('name')],['amt',t('amt'),'','number'],['date',t('date'),day,'date']],v=>{
+ if(!v.note)return 'eName';if(!(+v.amt>0)||!v.date)return 'eNum';
+ D.e.push({id:uid(),note:v.note,amt:r(v.amt),date:v.date});day=v.date;
+})}
+function delExp(id){ask(()=>{D.e=D.e.filter(x=>x.id!=id)})}
+
+function plans(){
+ const premium = D.plan === 'premium_demo';
+ modal(`<h2>⭐ ${L('Smart Dukaan Plans','Smart Dukaan प्लान')}</h2>
+ <div class="stat"><b>${L('FREE','फ्री')}</b><p>₹0 / ${L('always','हमेशा')}</p>
+ <small>${L('Stock, billing, customer khata, expenses and basic reports.','स्टॉक, बिलिंग, ग्राहक खाता, खर्च और सामान्य रिपोर्ट।')}</small></div>
+ <div class="stat" style="margin-top:10px"><b>⭐ PREMIUM</b><p>₹99 / ${L('month (sample price)','महीना (उदाहरण कीमत)')}</p>
+ <small>${L('Planned: cloud sync, multi-device access, advanced reports and extra shop tools. These are not active yet.','आगे मिलने वाले फीचर: क्लाउड सिंक, कई डिवाइस, एडवांस रिपोर्ट और अतिरिक्त दुकान टूल। ये अभी चालू नहीं हैं।')}</small></div>
+ <p class="${premium?'good':''}"><b>${L('Current status','अभी की स्थिति')}:</b> ${premium?L('Premium demo enabled on this phone','इस फोन पर प्रीमियम डेमो चालू है'):L('Free plan','फ्री प्लान')}</p>
+ <small>${L('Demo only: no money is collected. This switch is stored on this phone and is not a real subscription or secure payment verification.','सिर्फ डेमो: कोई पैसा नहीं लिया जाता। यह सेटिंग इसी फोन में सेव होती है; यह असली सब्सक्रिप्शन या सुरक्षित पेमेंट जांच नहीं है।')}</small>
+ ${btn(premium?L('Switch to Free','फ्री पर वापस जाएं'):L('Try Premium Demo','प्रीमियम डेमो आजमाएं'),"togglePremiumDemo()",'pri full')}
+ <div class="stat" style="margin-top:10px"><b>${L('Ads','विज्ञापन')}</b><small>${L('Ad space preview only. No ads are being served and no ad account is connected.','यह सिर्फ विज्ञापन जगह का नमूना है। अभी विज्ञापन नहीं दिखाए जा रहे और कोई विज्ञापन खाता जुड़ा नहीं है।')}</small></div>
+ <p><small>${L('Real subscriptions, payment gateway and ad network need a secure backend and an adult account holder/guardian. Never put secret API keys in this HTML file.','असली सब्सक्रिप्शन, पेमेंट गेटवे और विज्ञापन नेटवर्क के लिए सुरक्षित बैकएंड और वयस्क खाता धारक/अभिभावक की मदद जरूरी है। इस HTML में गुप्त API key न डालें।')}</small></p>
+ ${btn(t('back'),'close_()','full')}`);
+}
+function togglePremiumDemo(){
+ D.plan = D.plan === 'premium_demo' ? 'free' : 'premium_demo';
+ save();plans();
+}
+function settings(){
+ form('⚙️ Smart Dukaan',[['name',t('shop'),D.shop.name],['type',t('type'),D.shop.type,'',TYPES],['phone',t('phone'),D.shop.phone,'tel']],v=>{D.shop=v});
+ $('sheet').insertAdjacentHTML('beforeend',btn('⭐ '+L('Plans & earning','प्लान और कमाई'),'plans()','full')+btn(t('backup'),'backup()','full')+btn(L('Automatic backups','ऑटो बैकअप'),'backups()','full')+`<label for="file">${t('restore')}</label><input type="file" id="file" accept=".json,application/json" onchange="restore(this.files[0])">`);
+}
+function backup(){
+ const a=document.createElement('a');
+ a.href=URL.createObjectURL(new Blob([JSON.stringify(D)],{type:'application/json'}));
+ a.download=`smart-dukaan-${today()}.json`;a.click();
+}
+function load(text){
+ try{
+  const x=JSON.parse(text),keys=['p','c','b','l','e'],ok=v=>/^[a-z0-9]+$/.test(v);
+  if(!x.shop||!keys.every(k=>Array.isArray(x[k])&&x[k].every(o=>ok(o.id)&&(!o.bid||ok(o.bid)))))throw 0;
+  ask(()=>{snapshot('before-restore');D={...D,...x};cart={};cid=open=''});
+ }catch(e){alert(t('eFile'))}
+}
+function restore(f){if(f)f.text().then(load)}
+
+function lists(){
+ const m=s=>String(s).toLowerCase().includes(q.toLowerCase());
+ if(tab=='stock'||tab=='bill')return D.p.filter(p=>m(p.name+' '+(p.cat||'')+' '+(p.barcode||''))).map(p=>row(esc(p.name),`${money(p.price)} / ${p.unit}${p.unit=='service'?'':`, ${t('qty')}: <span class="${p.qty<=p.min?'bad':''}">${p.qty}</span>`}`,
+  tab=='bill'?btn('+',`addCart('${p.id}')`,'pri'):(p.unit=='service'?'':btn(t('addS'),`addStock('${p.id}')`))+btn(t('edit'),`productForm('${p.id}')`)+btn(t('del'),`delP('${p.id}')`,'bad'),thumb(p.img))).join('')||none();
+ return D.c.filter(c=>m(c.name+' '+c.phone)).map(c=>{const b=bal(c.id);return row(esc(c.name),esc(c.phone),`<b class="${b>0?'bad':'good'}">${money(Math.abs(b))}${b<0?' '+t('adv'):''}</b>`+btn(t('khata'),`openC('${c.id}')`))}).join('')||none();
+}
+const searchBox=()=>`<input class="full" placeholder="${t('search')}" value="${esc(q)}" oninput="q=this.value;$('list').innerHTML=lists()">`+(tab=='khata'?btn(t('remind'),'reminders()','full'):`<div class="row">${btn('🎤 '+L('Search','खोजें'),'listen(x=>{q=x;render()})','grow')}${btn('📷 '+L('Barcode','बारकोड'),'scan(scanned)','grow')}${tab=='bill'?btn('🎤 '+L('Speak bill','बोलकर बिल'),'listen(voiceBill)','grow pri'):''}</div>`);
+const openC=id=>{open=id;render()};
+
+const V={
+ home(){
+  const d=today(),b=D.b.filter(x=>x.date==d),l=D.l.filter(x=>x.date==d),s=sum(b,x=>x.total),e=sum(D.e.filter(x=>x.date==d),x=>x.amt);
+  const low=D.p.filter(p=>p.unit!='service'&&p.qty<=p.min);
+  return `<h2>${t('today')}, ${d}</h2><div class="stats">${stat('sales',s)}${stat('cash',sum(b,x=>x.paid)+sum(l.filter(x=>x.amt<0),x=>-x.amt))}${stat('udhar',sum(l.filter(x=>x.amt>0),x=>x.amt))}${stat('exp',e)}${stat('net',s-e)}${stat('due',sum(D.c,c=>Math.max(0,bal(c.id))))}</div>${btn('+ '+t('bill'),"go('bill')",'pri full')}<h2>${t('low')}</h2>`+(low.map(p=>row(esc(p.name),`${p.qty} ${p.unit}`,btn(t('addS'),`addStock('${p.id}')`))).join('')||none());
+ },
+ stock:()=>btn('+ '+t('addP'),'productForm()','pri full')+searchBox()+`<div id="list">${lists()}</div>`,
+ bill(){
+  return `<h2>${t('tap')}</h2>${searchBox()}<div id="list" style="max-height:35vh;overflow:auto">${lists()}</div><h2>${t('cart')}</h2>`+
+  (items().map(i=>row(esc(i.name),`${money(i.price)} × ${i.qty} ${i.unit} = ${money(i.price*i.qty)}`,`<input type="number" step="any" min="0" aria-label="${t('qty')}" style="width:90px" value="${i.qty}" onchange="setQty('${i.pid}',this.value)">`+btn('✕',`setQty('${i.pid}',0)`,'bad'),thumb(find('p',i.pid).img))).join('')||none())+
+  `<label>${t('disc')}</label><input type="number" inputmode="decimal" value="${esc(disc)}" oninput="disc=this.value;showTotal()"><label>${t('cust')}</label><select onchange="cid=this.value"><option value="">${t('walk')}</option>${D.c.map(c=>`<option value="${c.id}" ${c.id==cid?'selected':''}>${esc(c.name)} ${esc(c.phone)}</option>`).join('')}</select>${btn('+ '+t('addC'),'custForm()','full')}<label>${t('paid')}</label><input type="number" inputmode="decimal" value="${esc(paid)}" oninput="paid=this.value"><label>${t('payMethod')}</label><select onchange="payMethod=this.value"><option ${payMethod=='Cash'?'selected':''}>Cash</option><option ${payMethod=='UPI'?'selected':''}>UPI</option><option ${payMethod=='Card'?'selected':''}>Card</option><option ${payMethod=='Bank Transfer'?'selected':''}>Bank Transfer</option><option ${payMethod=='Other'?'selected':''}>Other</option></select><h2>${t('total')}: <span id="tot">${money(totals().total)}</span></h2>${btn(t('make'),'makeBill()','pri full')}`;
+ },
+ khata(){
+  const c=find('c',open);
+  if(!c)return btn('+ '+t('addC'),'custForm()','pri full')+searchBox()+`<div id="list">${lists()}</div>`;
+  const b=bal(c.id);
+  return btn('← '+t('back'),"openC('')")+`<h2>${esc(c.name)}</h2><small>${esc(c.phone)} ${esc(c.addr)}</small><h2>${t(b<0?'adv':'bal')}: <span class="${b>0?'bad':'good'}">${money(Math.abs(b))}</span></h2><div class="row">${btn(t('give'),`entry('${c.id}',1)`,'grow bad')}${btn(t('got'),`entry('${c.id}',-1)`,'grow good')}</div><div class="row">${b>0?btn(t('remind'),`remind('${c.id}')`):''}${btn(t('edit'),`custForm('${c.id}')`)}${btn(t('del'),`delC('${c.id}')`,'bad')}</div>`+
+  D.l.filter(x=>x.cid==c.id).reverse().map(x=>row(`<b class="${x.amt>0?'bad':'good'}">${money(Math.abs(x.amt))}</b> ${t(x.amt>0?'give':'got')}`,`${x.date} ${esc(x.note)}`,x.bid?btn(t('bill'),`viewBill('${x.bid}')`):btn(t('del'),`delEntry('${x.id}')`,'bad'))).join('');
+ },
+ hisab(){
+  const b=D.b.filter(x=>x.date==day),e=D.e.filter(x=>x.date==day),s=sum(b,x=>x.total),x=sum(e,i=>i.amt);
+  return `<label>${t('date')}</label><input type="date" value="${day}" onchange="day=this.value||today();render()"><div class="stats" style="margin-top:8px">${stat('sales',s)}${stat('exp',x)}${stat('net',s-x)}</div>${chartPanel()}${btn('+ '+t('addE'),'expForm()','pri full')}<h2>${t('exp')}</h2>`+(e.map(i=>row(esc(i.note),money(i.amt),btn(t('del'),`delExp('${i.id}')`,'bad'))).join('')||none())+`<h2>${t('bills')}</h2>`+(b.slice().reverse().map(i=>row(`#${i.no} ${money(i.total)}`,`${i.time} ${esc(i.cname)}`,btn(t('bill'),`viewBill('${i.id}')`)+btn(t('del'),`delBill('${i.id}')`,'bad'))).join('')||none());
+ }
+};
+
+/* --- Hisab charts: last seven days, based on saved bills and expenses --- */
+function chartPanel(){
+ const days=Array.from({length:7},(_,i)=>{
+  const dt=new Date();dt.setDate(dt.getDate()-(6-i));
+  const d=new Date(dt.getTime()-dt.getTimezoneOffset()*60000).toISOString().slice(0,10);
+  return {date:d,label:dt.toLocaleDateString(D.lang==='hi'?'hi-IN':'en-IN',{weekday:'short'}),
+   sales:sum(D.b.filter(v=>v.date===d),v=>v.total),
+   expense:sum(D.e.filter(v=>v.date===d),v=>v.amt)};
+ });
+ const max=Math.max(1,...days.flatMap(v=>[v.sales,v.expense]));
+ const bars=days.map(v=>`<div style="flex:1;min-width:0;text-align:center;display:flex;flex-direction:column;justify-content:flex-end;height:150px">
+  <div style="height:122px;display:flex;align-items:flex-end;justify-content:center;gap:3px;border-bottom:1px solid var(--line)">
+   <div title="${L('Sales','बिक्री')}: ${money(v.sales)}" style="width:35%;max-width:19px;height:${Math.max(v.sales?3:0,v.sales/max*112)}px;background:#21966b;border-radius:5px 5px 0 0"></div>
+   <div title="${L('Expenses','खर्च')}: ${money(v.expense)}" style="width:35%;max-width:19px;height:${Math.max(v.expense?3:0,v.expense/max*112)}px;background:#e59a36;border-radius:5px 5px 0 0"></div>
+  </div><small style="font-size:10px;color:var(--mute);padding-top:5px">${esc(v.label)}</small>
+ </div>`).join('');
+ const ts=sum(days,v=>v.sales),te=sum(days,v=>v.expense);
+ return `<h2>${L('Last 7 days graph','पिछले 7 दिनों का आलेख')}</h2>
+ <div class="stat"><div style="display:flex;gap:14px;flex-wrap:wrap;font-size:12px;margin-bottom:8px"><span><b style="color:#21966b">●</b> ${L('Sales','बिक्री')}</span><span><b style="color:#e59a36">●</b> ${L('Expenses','खर्च')}</span></div>
+ <div style="display:flex;align-items:stretch;gap:5px">${bars}</div>
+ <div style="display:flex;justify-content:space-between;gap:8px;flex-wrap:wrap;margin-top:12px;font-size:12px"><span>${L('Sales total','कुल बिक्री')}: <b>${money(ts)}</b></span><span>${L('Expenses total','कुल खर्च')}: <b>${money(te)}</b></span><span>${L('Difference','अंतर')}: <b>${money(ts-te)}</b></span></div></div>`;
+}
+
+function go(x){tab=x;q=open='';render();scrollTo(0,0)}
+function toggleLang(){D.lang=D.lang=='hi'?'en':'hi';save();render()}
+function render(){
+ document.documentElement.lang=D.lang;
+ $('title').textContent=D.shop.name||'Smart Dukaan';
+ $('lg').textContent=D.lang=='hi'?'English':'हिंदी';
+ $('main').innerHTML=V[tab]();
+ const icon={home:'🏠',stock:'📦',bill:'🧾',khata:'📒',hisab:'📊',ai:'💬'};
+ $('nav').innerHTML=Object.keys(V).map(k=>`<button class="${k==tab?'on':''}" onclick="go('${k}')">${icon[k]}<br>${t(k)}</button>`).join('');
+}
+
+/* ===== v3 upgrade: works offline, no paid API ===== */
+const L=(e,h)=>D.lang=='hi'?h:e;
+const ago=n=>new Date(Date.now()-n*864e5-new Date().getTimezoneOffset()*6e4).toISOString().slice(0,10);
+T.ai=['Assistant','सहायक'];
+
+/* --- reports --- */
+function stats(from,to){
+ const inR=x=>x.date>=from&&x.date<=to,b=D.b.filter(inR),l=D.l.filter(inR);
+ let gross=0,unknown=0;
+ b.forEach(x=>{gross-=+x.disc||0;x.items.forEach(i=>{const c=+(i.cost||(find('p',i.pid)||{}).cost)||0;if(c>0)gross+=(i.price-c)*i.qty;else unknown+=i.price*i.qty})});
+ const sales=sum(b,x=>x.total),exp=sum(D.e.filter(inR),x=>x.amt);
+ return{sales,exp,unknown:r(unknown),profit:r(gross-exp),bills:b.length,
+  cash:r(sum(b,x=>x.paid)+sum(l.filter(x=>x.amt<0),x=>-x.amt)),udhar:sum(l.filter(x=>x.amt>0),x=>x.amt),due:sum(D.c,c=>Math.max(0,bal(c.id)))};
+}
+const unknownNote=s=>s.unknown?L(`Profit leaves out ${money(s.unknown)} of items with no cost price.`,`${money(s.unknown)} के सामान का खरीद भाव नहीं है, वह मुनाफे में नहीं जुड़ा।`):'';
+function report(n){const d=ago(n),s=stats(d,d);return `${D.shop.name||'Smart Dukaan'} (${d})\n${t('sales')}: ${money(s.sales)} (${s.bills} ${t('bills')})\n${t('cash')}: ${money(s.cash)}\n${t('exp')}: ${money(s.exp)}\n${t('udhar')}: ${money(s.udhar)}\n${t('due')}: ${money(s.due)}\n${L('Estimated profit','अनुमानित मुनाफा')}: ${money(s.profit)}\n${unknownNote(s)}`}
+function showReport(n){modal(`<div style="white-space:pre-wrap">${esc(report(n))}</div>${btn(t('share'),`wa('',report(${n}))`,'pri full')}${btn(t('back'),'close_()','full')}`)}
+
+/* --- demand and reorder --- */
+function demand(p){
+ const first=D.b.reduce((a,b)=>b.date<a?b.date:a,today()),days=Math.round((Date.parse(today())-Date.parse(first))/864e5)+1;
+ const sold=n=>D.b.filter(b=>b.date>=ago(n-1)).reduce((s,b)=>s+sum(b.items.filter(i=>i.pid==p.id),i=>i.qty),0);
+ const month=sold(28)/Math.max(7,Math.min(28,days)),week=sold(7)/7,rate=days>=14?(week+month)/2:month;
+ const next=r(rate*7),low=p.qty<=p.min||(rate>0&&p.qty<next);
+ return{next,low,days,left:rate>0?Math.floor(p.qty/rate):null,order:low?Math.ceil(Math.max(next+(+p.min||0),2*p.min)-p.qty):0};
+}
+const goods=()=>D.p.filter(p=>p.unit!='service');
+const lowList=()=>goods().filter(p=>demand(p).low);
+function reorderText(){return lowList().map(p=>`${p.name}: ${L('stock','स्टॉक')} ${p.qty} ${p.unit}, ${L('order','मंगाएं')} ${demand(p).order}`).join('\n')||L('No reorder needed.','अभी कुछ मंगाने की ज़रूरत नहीं।')}
+function forecast(){
+ const a=goods().map(p=>({p,...demand(p)})).filter(x=>x.next>0).sort((a,b)=>b.next-a.next).slice(0,10);
+ if(!a.length)return L('Not enough sales records to estimate demand.','अनुमान के लिए बिक्री के रिकॉर्ड काफ़ी नहीं हैं।');
+ return (a[0].days<14?L('Less than 14 days of data: rough estimate.\n','14 दिन से कम डेटा: अनुमान कच्चा है।\n'):'')+L('Next 7 days (estimate):\n','अगले 7 दिन (अनुमान):\n')+a.map(x=>`${x.p.name}: ${x.next} ${x.p.unit}, ${L('stock lasts about','स्टॉक लगभग')} ${x.left} ${L('days','दिन चलेगा')}`).join('\n');
+}
+
+/* --- rule-based assistant (not AI) --- */
+function answer(q){
+ const s=q.toLowerCase(),has=re=>re.test(s);
+ const [n,m,label]=has(/कल |कल$|yesterday|\bkal\b/)?[1,1,L('Yesterday','कल')]:has(/हफ्ते|हफ़्ते|सप्ताह|week|haft/)?[6,0,L('Last 7 days','पिछले 7 दिन')]:has(/महीन|month|mahin/)?[29,0,L('Last 30 days','पिछले 30 दिन')]:[0,0,t('today')];
+ const st=stats(ago(n),ago(m)),say=(k,v)=>`${label}, ${k}: ${money(v)}`;
+ const c=D.c.find(c=>s.includes(c.name.toLowerCase()));
+ const p=match(s);
+ if(has(/reorder|order|ऑर्डर|मंगा|manga/))return reorderText();
+ if(has(/predict|forecast|demand|अनुमान|मांग|माँग/))return forecast();
+ if(has(/सबसे|\btop\b|best|sabse/)){const q={};D.b.filter(b=>b.date>=ago(29)).forEach(b=>b.items.forEach(i=>q[i.name]=r((q[i.name]||0)+i.price*i.qty)));return Object.entries(q).sort((a,b)=>b[1]-a[1]).slice(0,5).map(x=>`${x[0]}: ${money(x[1])}`).join('\n')||t('empty')}
+ if(has(/मुनाफ|फायदा|profit|munafa|fayda/))return say(L('estimated profit','अनुमानित मुनाफा'),st.profit)+'\n'+unknownNote(st);
+ if(has(/उधार|बाकी|udhaa?r|baki|baaki|\bdue\b/))return c?`${c.name}: ${money(bal(c.id))}`:`${t('due')}: ${money(st.due)}\n`+D.c.filter(c=>bal(c.id)>0).map(c=>`${c.name}: ${money(bal(c.id))}`).join('\n');
+ if(has(/खर्च|expense|kharch/))return say(t('exp'),st.exp);
+ if(has(/बिक्री|बिका|sale|bikri|bika/))return say(t('sales'),st.sales);
+ if(p)return `${p.name}: ${money(p.price)} / ${p.unit}${p.unit=='service'?'':', '+L('stock ','स्टॉक ')+p.qty}`;
+ if(has(/स्टॉक|stock|कम|\blow\b/))return reorderText();
+ return L('I can answer about sales, profit, expenses, udhar, stock, top products, reorder and demand.','मैं बिक्री, मुनाफा, खर्च, उधार, स्टॉक, ज़्यादा बिकने वाला सामान, री-ऑर्डर और मांग के सवालों का जवाब देता हूँ।');
+}
+function askBot(q){q=q??$('q').value;if(!q.trim())return;chat=`${q}\n\n${answer(q)}`;render()}
+let chat='';
+V.ai=()=>`<h2>${L('Shop assistant','दुकान सहायक')}</h2><small>${L('Offline and rule-based. This is not real AI: it understands set topics only. A real AI chat would need an AI API, internet and usually payment.','ऑफ़लाइन और नियम-आधारित। यह असली AI नहीं है, सिर्फ़ तय विषय समझता है। असली AI के लिए AI API, इंटरनेट और आमतौर पर पैसे चाहिए।')}</small><input id="q" class="full" placeholder="${L('Example: profit this week','जैसे: इस हफ्ते का मुनाफा')}"><div class="row">${btn(L('Ask','पूछें'),'askBot()','pri grow')}${btn('🎤','listen(askBot)')}</div><div class="stat" style="white-space:pre-wrap;margin-top:8px">${esc(chat||t('empty'))}</div><div class="row">${[['Profit today','आज का मुनाफा'],['Total udhar','कुल उधार'],['Reorder','क्या मंगाना है'],['Demand forecast','मांग का अनुमान']].map(x=>btn(L(...x),`askBot('${L(...x)}')`)).join('')}</div>${btn(L('Yesterday’s report','कल की रिपोर्ट'),'showReport(1)','full')}`;
+
+/* --- voice --- */
+function listen(cb){
+ const SR=window.SpeechRecognition||window.webkitSpeechRecognition;
+ if(!SR)return alert(L('Voice is not supported in this browser. Use Chrome.','इस ब्राउज़र में आवाज़ नहीं चलती। Chrome इस्तेमाल करें।'));
+ const x=new SR();x.lang=D.lang=='hi'?'hi-IN':'en-IN';
+ x.onresult=e=>cb(e.results[0][0].transcript.replace(/[।.?]+$/,''));
+ x.onerror=e=>alert(L('Voice failed. Check internet and mic permission. ','आवाज़ नहीं चली। इंटरनेट और माइक की अनुमति जांचें। ')+e.error);
+ x.start();
+}
+const words=s=>String(s).toLowerCase().split(/[\s,\-\/()?]+/).filter(w=>w.length>1&&!/^\d/.test(w));
+function match(text){
+ const said=words(text),a=D.p.map(p=>{const w=words(p.name),h=w.filter(x=>said.includes(x)).length;return{p,s:h+h/(w.length||1)}}).filter(x=>x.s).sort((a,b)=>b.s-a.s);
+ return a.length&&(a.length<2||a[0].s>a[1].s)?a[0].p:null;
+}
+const NUM={'आधा':.5,'आधी':.5,'पाव':.25,'एक':1,'दो':2,'तीन':3,'चार':4,'पांच':5,'पाँच':5,'छह':6,'छः':6,'सात':7,'आठ':8,'नौ':9,'दस':10,half:.5,one:1,two:2,three:3,four:4,five:5,six:6,seven:7,eight:8,nine:9,ten:10,ek:1,teen:3,char:4,paanch:5};
+function parseSpoken(text){
+ return text.toLowerCase().split(/,| और | and | aur |\+/).filter(x=>x.trim()).map(seg=>{
+  const p=match(seg);if(!p)return{seg};
+  const name=words(p.name),rest=seg.split(/\s+/).filter(w=>!name.includes(w)),d=rest.join(' ').match(/\d+(\.\d+)?/),w=rest.find(w=>w in NUM);
+  let n=d?+d[0]:w?NUM[w]:1;
+  const gram=/ग्राम|gram|\bgm?\b|\d\s*g\b|\bml\b|मिली/.test(seg)&&!/किलो|kilo|\bkg/.test(seg);
+  if(gram&&(p.unit=='kg'||p.unit=='L'))n/=1000;
+  return{seg,p,n};
+ });
+}
+function voiceBill(text){
+ const out=parseSpoken(text).map(({seg,p,n})=>{
+  if(!p)return `✕ ${seg}: ${L('not matched, tap it below','नहीं मिला, नीचे से चुनें')}`;
+  const total=r((cart[p.id]||0)+n);
+  if(p.unit!='service'&&total>p.qty)return `✕ ${p.name}: ${t('eStock')}`;
+  cart[p.id]=total;return `✓ ${p.name} × ${n} ${p.unit}`;
+ });
+ render();alert(`“${text}”\n${out.join('\n')}`);
+}
+
+/* --- barcode --- */
+let stream=null;
+function stopScan(){if(stream)stream.getTracks().forEach(x=>x.stop());stream=null;$('cam')?.remove()}
+async function scan(cb){
+ const manual=()=>{const c=prompt(L('Type the barcode number','बारकोड नंबर लिखें'));if(c)cb(c.trim())};
+ if(!('BarcodeDetector' in window)||!navigator.mediaDevices)return manual();
+ try{
+  stopScan();
+  stream=await navigator.mediaDevices.getUserMedia({video:{facingMode:'environment'}});
+  document.body.insertAdjacentHTML('beforeend',`<div id="cam" style="position:fixed;inset:0;z-index:9;background:#000;padding:20px"><video id="vid" autoplay playsinline muted style="width:100%;max-height:75vh"></video>${btn(t('cancel'),'stopScan()','full')}</div>`);
+  const v=$('vid');v.srcObject=stream;await v.play();
+  const det=new BarcodeDetector(),mine=stream;
+  const tick=async()=>{
+   if(stream!==mine)return;
+   const found=await det.detect(v).catch(()=>[]);
+   if(stream!==mine)return;
+   if(found.length){stopScan();navigator.vibrate?.(80);return cb(found[0].rawValue)}
+   setTimeout(tick,250);
+  };
+  tick();
+ }catch(x){stopScan();manual()}
+}
+function scanned(code){
+ const p=D.p.find(p=>p.barcode==code);
+ if(tab=='bill'&&p)return addCart(p.id);
+ q=code;render();
+ if(!p)alert(L('No product has this barcode. Add it in the product’s edit form.','इस बारकोड का सामान नहीं है। सामान के “बदलें” फ़ॉर्म में बारकोड जोड़ें।'));
+}
+
+/* --- udhar reminders --- */
+function reminders(){
+ const a=D.c.filter(c=>bal(c.id)>0).sort((a,b)=>bal(b.id)-bal(a.id));
+ modal(`<h2>${t('remind')}</h2>`+(a.map(c=>row(esc(c.name),`${money(bal(c.id))} ${esc(c.phone)}`,btn('WhatsApp',`remind('${c.id}')`,'pri'))).join('')||none())+btn(t('back'),'close_()','full'));
+}
+
+/* --- automatic backup in IndexedDB --- */
+function idb(mode,fn){
+ return new Promise((res,rej)=>{
+  const o=indexedDB.open('smartDukaanBackup',1);
+  o.onupgradeneeded=()=>o.result.createObjectStore('b');
+  o.onerror=()=>rej(o.error);
+  o.onsuccess=()=>{const db=o.result,tx=db.transaction('b',mode),q=fn(tx.objectStore('b'));tx.oncomplete=()=>{db.close();res(q.result)};tx.onerror=tx.onabort=()=>{db.close();rej(tx.error)}};
+ });
+}
+const filled=()=>['p','c','b','e'].some(k=>D[k].length);
+async function snapshot(key=today()){
+ if(locked||!filled())return;
+ try{
+  await idb('readwrite',s=>s.put(JSON.stringify(D),key));
+  const old=(await idb('readonly',s=>s.getAllKeys())).filter(k=>/^\d/.test(k)).sort().slice(0,-7);
+  for(const k of old)await idb('readwrite',s=>s.delete(k));
+ }catch(x){console.warn(x)}
+}
+async function backups(){
+ const keys=(await idb('readonly',s=>s.getAllKeys()).catch(()=>[])).sort().reverse();
+ modal(`<h2>${L('Automatic backups','ऑटो बैकअप')}</h2><small>${L('Kept in this browser. Clearing site data deletes them too, so also download a backup file.','ये इसी ब्राउज़र में हैं। साइट डेटा मिटाने पर ये भी मिटेंगे, इसलिए बैकअप फ़ाइल भी डाउनलोड करें।')}</small>`+(keys.map(k=>row(esc(k),'',btn(L('Restore','वापस लाएं'),`useBackup('${esc(k)}')`))).join('')||none())+btn(t('back'),'close_()','full'));
+}
+async function useBackup(k){const s=await idb('readonly',o=>o.get(k));load(s)}
+
+const baseHome=V.home;
+V.home=()=>{const s=stats(today(),today()),n=lowList().length;
+ return (n?btn(`⚠️ ${n} ${t('low')}: ${L('see reorder list','री-ऑर्डर सूची देखें')}`,"go('ai');askBot(L('reorder','ऑर्डर'))",'full bad'):'')+`<div class="stat">${L('Estimated profit today','आज का अनुमानित मुनाफा')}<b>${money(s.profit)}</b><small>${unknownNote(s)}</small></div>`+btn(L('Daily report','आज की रिपोर्ट'),'showReport(0)','full')+baseHome()};
+/* ===== Smart Stock Manager: free, local, no API key ===== */
+const stockMoney=n=>money(n);
+function stockManager(){
+ const all=goods(),low=lowList(),units=all.length;
+ const value=sum(all,p=>r((+p.cost||0)*p.qty));
+ const retail=sum(all,p=>r((+p.price||0)*p.qty));
+ const rows=all.slice().sort((a,b)=>Number(demand(a).low)-Number(demand(b).low));
+ return `<h2>${L('Smart Stock Manager','स्मार्ट स्टॉक मैनेजर')}</h2>
+ <div class="stats">
+  <div class="stat">${L('Products','कुल सामान')}<b>${units}</b></div>
+  <div class="stat">${L('Low stock','कम स्टॉक')}<b class="${low.length?'bad':'good'}">${low.length}</b></div>
+  <div class="stat">${L('Purchase value','खरीद भाव का कुल मूल्य')}<b>${stockMoney(value)}</b></div>
+  <div class="stat">${L('Selling value','बिक्री भाव का कुल मूल्य')}<b>${stockMoney(retail)}</b></div>
+ </div>
+ ${btn('+ '+t('addP'),'productForm()','pri full')}
+ <h2>${L('Automatic reorder suggestions','ऑटो री-ऑर्डर सुझाव')}</h2>
+ <small>${L('Based on your saved bills and each product’s low-stock limit. Suggestions are estimates, not supplier orders.','सेव किए गए बिल और सामान की कम-स्टॉक सीमा के आधार पर। ये अनुमान हैं, अपने-आप ऑर्डर नहीं भेजते।')}</small>
+ ${(low.map(p=>{const d=demand(p);return row(`<b>${esc(p.name)}</b>`,`${L('Available','मौजूद')}: ${p.qty} ${esc(p.unit)} · ${L('Suggested to add','इतना मंगाने का सुझाव')}: <b class="bad">${d.order} ${esc(p.unit)}</b> · ${L('Estimated days left','लगभग बचे दिन')}: ${d.left===null?'—':d.left}`,btn(t('addS'),`addStock('${p.id}')`,'pri'))}).join('')||`<div class="stat good">${L('All products are above their low-stock limits.','सभी सामान कम-स्टॉक सीमा से ऊपर हैं।')}</div>`)}
+ <h2>${L('Stock list','स्टॉक सूची')}</h2>
+ ${searchBox()}<div id="list">${lists()}</div>
+ <h2>${L('Demand estimate','मांग का अनुमान')}</h2>
+ <div class="stat" style="white-space:pre-wrap">${esc(forecast())}</div>
+ ${btn(L('Download stock report','स्टॉक रिपोर्ट डाउनलोड करें'),'downloadStockReport()','full')}`;
+}
+function downloadStockReport(){
+ const lines=[[L('Product','सामान'),L('Available','मौजूद'),L('Unit','इकाई'),L('Low limit','कम स्टॉक सीमा'),L('Suggested order','मंगाने का सुझाव')].join(',')];
+ goods().forEach(p=>{const d=demand(p);lines.push([p.name,p.qty,p.unit,p.min,d.order].map(x=>'"'+String(x??'').replace(/"/g,'""')+'"').join(','))});
+ const a=document.createElement('a');a.href=URL.createObjectURL(new Blob(['\ufeff'+lines.join('\n')],{type:'text/csv;charset=utf-8'}));a.download='smart-dukaan-stock-'+today()+'.csv';a.click();setTimeout(()=>URL.revokeObjectURL(a.href),1000);
+}
+V.stock=stockManager;
+
+/* Home: top 5 demand products with photo */
+const homeBeforeTop=V.home;
+V.home=()=>{
+ const n={},q={};
+ D.b.forEach(b=>(b.items||[]).forEach(i=>{n[i.pid]=(n[i.pid]||0)+1;q[i.pid]=r((q[i.pid]||0)+ +i.qty)}));
+ const top=D.p.filter(p=>n[p.id]).sort((a,b)=>n[b.id]-n[a.id]||q[b.id]-q[a.id]).slice(0,5);
+ const card=(p,k)=>row(`${k+1}. ${esc(p.name)}`,`${money(p.price)} / ${esc(p.unit)} · ${n[p.id]} ${L('bills','बिल में')} · ${L('sold','बिका')}: ${q[p.id]}`,btn('+',`addCart('${p.id}');go('bill')`,'pri'),thumb(p.img).replace('class="thumb"','class="thumb" style="width:72px;height:72px;object-fit:cover;font-size:36px"'));
+ return `<h2>🔥 ${L('Top 5 in demand','सबसे ज़्यादा मांग वाले 5 सामान')}</h2>`+(top.map(card).join('')||`<small>${L('Make bills and your top products will appear here.','बिल बनाइए, फिर सबसे ज़्यादा बिकने वाले सामान यहाँ दिखेंगे।')}</small>`)+homeBeforeTop();
+};
+
+/* start: protect old data, then yesterday's report once a day */
+render();
+(async()=>{
+ if(!D.v&&filled()){await snapshot('pre-upgrade');D.v=3}
+ D.v=3;
+ if(!filled()){
+  const k=await idb('readonly',s=>s.getAllKeys()).catch(()=>[]);
+  if(k.length)return backups();
+ }
+ await snapshot();
+ if(D.seen!=today()&&D.b.some(b=>b.date==ago(1))){D.seen=today();save();showReport(1)}
+})();
+</script>
+</body>
+</html>
